@@ -1,0 +1,1853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BTC Trading</title>
+    <style>
+        /* Reset & Base Theme */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+            background-color: #0b0e14;
+            color: #ffffff;
+            min-height: 100vh;
+            padding: 24px 16px 80px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* 1. Full-Viewport Slate/Emerald/Gold Particle Canvas */
+        .bg-wrap {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -2;
+            pointer-events: none;
+            overflow: hidden;
+            background: radial-gradient(circle at 50% 24%, #1b283d 0%, #0d1421 60%, #0b0e14 100%);
+        }
+
+        #particleCanvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            opacity: 0.82;
+        }
+
+        .bg-scrim-wrap {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            pointer-events: none;
+            background:
+                linear-gradient(180deg, rgba(11, 14, 20, 0.74) 0%, rgba(11, 14, 20, 0.56) 48%, rgba(11, 14, 20, 0.88) 100%),
+                radial-gradient(circle at 50% 32%, rgba(10, 193, 142, 0.08) 0%, rgba(11, 14, 20, 0.62) 100%);
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 540px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* 2. Front-Facing Sign Up & Login Bar */
+        .auth-bar {
+            background: rgba(19, 24, 35, 0.92);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(10, 193, 142, 0.35);
+            border-radius: 16px;
+            padding: 12px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.48);
+        }
+
+        .auth-status-group {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+        }
+
+        .auth-user-label {
+            font-size: 0.92rem;
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .auth-user-label.signed-in {
+            color: #5ef2c6;
+        }
+
+        .auth-user-sub {
+            font-size: 0.76rem;
+            color: #94a3b8;
+            word-break: break-word;
+        }
+
+        .auth-btn-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .auth-action-btn {
+            background: rgba(26, 34, 50, 0.95);
+            border: 1.5px solid #2d3a52;
+            border-radius: 10px;
+            padding: 8px 13px;
+            color: #e2e8f0;
+            font-size: 0.82rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .auth-action-btn:hover {
+            border-color: #0ac18e;
+            color: #ffffff;
+        }
+
+        .auth-action-btn.primary {
+            background: #0ac18e;
+            border-color: #0ac18e;
+            color: #06130e;
+        }
+
+        .auth-action-btn.logout {
+            border-color: rgba(248, 113, 113, 0.42);
+            color: #fca5a5;
+        }
+
+        /* 3. Top View Switcher */
+        .view-switcher-bar {
+            background: rgba(19, 24, 35, 0.92);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(10, 193, 142, 0.28);
+            border-radius: 16px;
+            padding: 10px;
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: 8px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.48);
+        }
+
+        .view-tab-btn {
+            background: rgba(26, 34, 50, 0.95);
+            border: 1.5px solid #2d3a52;
+            border-radius: 11px;
+            padding: 10px;
+            color: #cbd5e1;
+            font-size: 0.82rem;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .view-tab-btn.active {
+            background: rgba(10, 193, 142, 0.18);
+            border-color: #0ac18e;
+            color: #5ef2c6;
+        }
+
+        .jump-dash-btn {
+            background: rgba(10, 193, 142, 0.12);
+            border: 1.5px solid rgba(10, 193, 142, 0.45);
+            border-radius: 11px;
+            padding: 10px 12px;
+            color: #5ef2c6;
+            font-size: 0.82rem;
+            font-weight: 800;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .view-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* 4. Intro Script Card */
+        .intro-card {
+            background: rgba(19, 24, 35, 0.92);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(10, 193, 142, 0.3);
+            border-radius: 18px;
+            padding: 22px 18px;
+            box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5);
+        }
+
+        .intro-script {
+            white-space: pre-line;
+            color: #f8fafc;
+            font-size: 0.98rem;
+            font-weight: 600;
+            line-height: 1.62;
+        }
+
+        .payout-banner {
+            margin: 14px 0 8px;
+            background: rgba(10, 193, 142, 0.14);
+            border: 1px solid rgba(10, 193, 142, 0.42);
+            border-radius: 12px;
+            padding: 10px 14px;
+            color: #6ef7ce;
+            font-size: 0.9rem;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .cta-line {
+            color: #0ac18e;
+            font-weight: 700;
+            font-size: 0.96rem;
+            text-align: center;
+            margin-top: 6px;
+        }
+
+        /* 5. BTC Trading Poster Card */
+
+        .poster-header-sub {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 1.95rem;
+            font-weight: 900;
+            color: #16a34a;
+            letter-spacing: -0.02em;
+        }
+
+        .verified-check {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #16a34a;
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            font-weight: 900;
+        }
+
+        .poster-dot-rule {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .poster-dot-rule span.line {
+            height: 1.5px;
+            width: 84px;
+            background: #cbd5e1;
+        }
+
+        .poster-dot-rule span.dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #16a34a;
+        }
+
+        .custody-strip {
+            display: grid;
+            grid-template-columns: 1.08fr auto 1fr;
+            align-items: center;
+            gap: 10px;
+            background: #ffffff;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 10px 12px;
+            margin-bottom: 14px;
+        }
+
+        .custody-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .emblem-badge {
+            width: 44px;
+            height: 54px;
+            border-radius: 8px;
+            background: #eef2f7;
+            border: 1px solid #cbd5e1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 3px;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        .emblem-badge img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+        }
+
+        .emblem-fallback-text {
+            font-size: 0.56rem;
+            font-weight: 900;
+            color: #0b2545;
+            text-align: center;
+            line-height: 1.15;
+        }
+
+        .custody-left .hi { font-size: 0.72rem; font-weight: 800; color: #0f172a; }
+        .custody-left .en { font-size: 0.66rem; font-weight: 900; color: #0b2545; }
+        .custody-left .motto { font-size: 0.54rem; color: #475569; font-weight: 700; }
+
+        .custody-divider {
+            width: 1.5px;
+            height: 44px;
+            background: #cbd5e1;
+        }
+
+        .custody-right { text-align: center; }
+        .sbi-row {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 1.2rem;
+            font-weight: 900;
+            color: #1d4ed8;
+        }
+        .sbi-dot {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #1d4ed8;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .sbi-dot::after {
+            content: "";
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: #ffffff;
+        }
+        .custody-right small {
+            display: block;
+            font-size: 0.58rem;
+            font-weight: 800;
+            color: #334155;
+            line-height: 1.2;
+            margin-top: 2px;
+        }
+
+        .io-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 7px;
+            margin-bottom: 12px;
+        }
+
+        .io-table th {
+            background: #0b2545;
+            color: #ffffff;
+            font-size: 0.82rem;
+            font-weight: 900;
+            letter-spacing: 1px;
+            padding: 8px 12px;
+            text-align: left;
+        }
+        .io-table th:first-child { border-top-left-radius: 8px; border-bottom-left-radius: 8px; }
+        .io-table th:last-child { border-top-right-radius: 8px; border-bottom-right-radius: 8px; text-align: right; }
+
+        .io-table td {
+            background: #ffffff;
+            padding: 10px 12px;
+            font-weight: 900;
+            font-size: 1.05rem;
+            color: #0f172a;
+            border-top: 1px solid #cbd5e1;
+            border-bottom: 1px solid #cbd5e1;
+        }
+        .io-table td:first-child {
+            border-left: 1px solid #cbd5e1;
+            border-top-left-radius: 10px;
+            border-bottom-left-radius: 10px;
+            white-space: nowrap;
+        }
+        .io-table td.arrow { text-align: center; color: #16a34a; font-weight: 900; width: 44px; }
+        .io-table td:last-child {
+            border-right: 1px solid #cbd5e1;
+            border-top-right-radius: 10px;
+            border-bottom-right-radius: 10px;
+            text-align: right;
+            color: #0b2545;
+            white-space: nowrap;
+        }
+
+        .rupee-circle {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #16a34a;
+            color: #ffffff;
+            font-size: 0.85rem;
+            font-weight: 900;
+            margin-right: 6px;
+        }
+
+        .rbi-banner {
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            align-items: center;
+            gap: 10px;
+            background: #ffffff;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 9px 12px;
+            margin-bottom: 12px;
+        }
+
+        .rbi-seal {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid #b45309;
+            background: #fef3c7;
+            color: #92400e;
+            font-size: 0.62rem;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            line-height: 1.05;
+        }
+
+        .rbi-copy strong { display: block; font-size: 0.72rem; font-weight: 900; color: #0f172a; }
+        .rbi-copy span { display: block; font-size: 0.64rem; font-weight: 800; color: #334155; }
+        .rbi-copy .green { color: #16a34a; }
+
+        .shield-check {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: #16a34a;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            font-weight: 900;
+        }
+
+        .we-accept-title {
+            text-align: center;
+            font-size: 0.8rem;
+            font-weight: 900;
+            letter-spacing: 1.4px;
+            color: #0f172a;
+            margin-bottom: 8px;
+        }
+
+        .payment-badges-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .payment-badge-btn {
+            background: #ffffff;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 10px 6px;
+            font-size: 0.92rem;
+            font-weight: 900;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .payment-badge-btn:hover {
+            border-color: #0ac18e;
+            transform: translateY(-2px);
+        }
+
+        .payment-badge-btn.paytm { color: #002970; }
+        .payment-badge-btn.paytm span { color: #00baf2; }
+        .payment-badge-btn.gpay { color: #1e293b; }
+        .payment-badge-btn.phonepe { color: #5f259f; }
+
+        .poster-secure-footer {
+            background: #e2e8f0;
+            border-radius: 10px;
+            padding: 8px 12px;
+            text-align: center;
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        /* 6. Interactive 6-Plan Selector Grid */
+        .plans-card {
+            background: rgba(19, 24, 35, 0.92);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(10, 193, 142, 0.3);
+            border-radius: 18px;
+            padding: 22px 16px;
+            box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5);
+        }
+
+        .plans-card h2 {
+            font-size: 1.16rem;
+            font-weight: 800;
+            text-align: center;
+            margin-bottom: 6px;
+        }
+
+        .plans-sub {
+            text-align: center;
+            font-size: 0.84rem;
+            color: #94a3b8;
+            margin-bottom: 16px;
+        }
+
+        .plans-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 11px;
+        }
+
+        .plan-btn {
+            background: rgba(26, 34, 50, 0.95);
+            border: 1.5px solid #2d3a52;
+            border-radius: 14px;
+            padding: 15px 10px;
+            color: #ffffff;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .plan-btn:hover {
+            border-color: #0ac18e;
+            transform: translateY(-2px);
+        }
+
+        .plan-btn.active {
+            border-color: #0ac18e;
+            background: rgba(10, 193, 142, 0.16);
+        }
+
+        .plan-btn .invest { font-size: 1.15rem; font-weight: 900; }
+        .plan-btn .output { font-size: 0.9rem; font-weight: 800; color: #5ef2c6; }
+        .plan-btn .tag { font-size: 0.7rem; color: #94a3b8; font-weight: 700; }
+
+        /* 7. Always-Visible Dashboard Card */
+        .dashboard-card {
+            background: rgba(19, 24, 35, 0.94);
+            backdrop-filter: blur(10px);
+            border: 1.5px solid rgba(10, 193, 142, 0.45);
+            border-radius: 18px;
+            padding: 22px 16px;
+            box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
+        }
+
+        .dashboard-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+
+        .dashboard-header h2 {
+            font-size: 1.25rem;
+            font-weight: 900;
+            color: #0ac18e;
+        }
+
+        .status-banner {
+            display: none;
+            background: rgba(10, 193, 142, 0.14);
+            border: 1px solid rgba(10, 193, 142, 0.45);
+            color: #6ef7ce;
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 0.82rem;
+            line-height: 1.45;
+            margin-bottom: 12px;
+        }
+
+        .status-banner.show { display: block; }
+
+        .balance-box {
+            background: rgba(15, 20, 30, 0.95);
+            border: 1.5px solid rgba(10, 193, 142, 0.45);
+            border-radius: 14px;
+            padding: 16px 12px;
+            text-align: center;
+            margin-bottom: 12px;
+        }
+
+        .balance-box .label {
+            display: block;
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: #94a3b8;
+            letter-spacing: 0.6px;
+            margin-bottom: 6px;
+        }
+
+        .balance-box .amount {
+            display: block;
+            font-size: 1.85rem;
+            font-weight: 900;
+            color: #5ef2c6;
+        }
+
+        .meta-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .meta-card {
+            background: rgba(15, 20, 30, 0.92);
+            border: 1px solid #222f44;
+            border-radius: 12px;
+            padding: 11px 8px;
+            text-align: center;
+        }
+
+        .meta-card .k {
+            display: block;
+            font-size: 0.68rem;
+            color: #94a3b8;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .meta-card .v {
+            display: block;
+            font-size: 0.94rem;
+            font-weight: 900;
+            color: #ffffff;
+            word-break: break-word;
+        }
+
+        .primary-btn {
+            width: 100%;
+            background: #0ac18e;
+            color: #06130e;
+            border: none;
+            border-radius: 12px;
+            padding: 13px 16px;
+            font-size: 0.98rem;
+            font-weight: 900;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .primary-btn:hover {
+            background: #24e0ab;
+        }
+
+        .upi-collapse {
+            display: none;
+            background: rgba(15, 20, 30, 0.95);
+            border: 1px solid rgba(10, 193, 142, 0.35);
+            border-radius: 14px;
+            padding: 16px 14px;
+            margin-top: 12px;
+        }
+
+        .upi-collapse.open { display: block; }
+
+        .upi-collapse h3 {
+            font-size: 0.95rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            color: #e2e8f0;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            margin-bottom: 11px;
+        }
+
+        .field label {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #cbd5e1;
+        }
+
+        .field input {
+            width: 100%;
+            background: #0b1019;
+            border: 1.5px solid #2d3a52;
+            border-radius: 10px;
+            padding: 11px 12px;
+            color: #ffffff;
+            font-size: 0.92rem;
+            outline: none;
+        }
+
+        .field input:focus {
+            border-color: #0ac18e;
+        }
+
+        /* Auth Modal */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 8, 14, 0.82);
+            backdrop-filter: blur(6px);
+            z-index: 120;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-backdrop.open { display: flex; }
+
+        .modal-card {
+            width: 100%;
+            max-width: 400px;
+            background: #131823;
+            border: 1.5px solid rgba(10, 193, 142, 0.45);
+            border-radius: 18px;
+            padding: 20px 16px;
+        }
+
+        .modal-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+
+        .modal-head h3 { font-size: 1.12rem; font-weight: 900; color: #5ef2c6; }
+        .modal-close { background: transparent; border: none; color: #94a3b8; font-size: 1.5rem; cursor: pointer; }
+
+        /* Full-Screen Payment Overlay */
+        .payment-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            background: #0b0e14;
+            z-index: 160;
+            overflow-y: auto;
+            padding: 24px 16px 48px;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .payment-overlay.open {
+            display: flex;
+        }
+
+        .payment-panel {
+            width: 100%;
+            max-width: 420px;
+            margin: auto;
+            background: #0d131a;
+            border: 1.5px solid rgba(10, 193, 142, 0.55);
+            border-radius: 22px;
+            padding: 26px 20px 24px;
+            box-shadow: 0 0 38px rgba(10, 193, 142, 0.14), 0 24px 60px rgba(0, 0, 0, 0.8);
+            position: relative;
+        }
+
+        .overlay-close-btn {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(26, 34, 50, 0.9);
+            border: 1px solid #2d3a52;
+            color: #e2e8f0;
+            font-size: 1.25rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .overlay-close-btn:hover {
+            border-color: #0ac18e;
+            color: #5ef2c6;
+        }
+
+        .payment-overlay h2 {
+            text-align: center;
+            font-size: 1.65rem;
+            font-weight: 900;
+            line-height: 1.18;
+            color: #f8fafc;
+            margin-top: 8px;
+            margin-bottom: 6px;
+        }
+
+        .overlay-plan-pill {
+            text-align: center;
+            font-size: 0.84rem;
+            font-weight: 800;
+            color: #5ef2c6;
+            margin-bottom: 18px;
+        }
+
+        .method-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .method-option-btn {
+            width: 100%;
+            background: #121a22;
+            border: 1.5px solid #243342;
+            border-radius: 14px;
+            padding: 15px 16px;
+            color: #f8fafc;
+            font-size: 1.04rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .method-option-btn:hover {
+            border-color: rgba(10, 193, 142, 0.65);
+        }
+
+        .method-option-btn.selected {
+            background: #0d2b24;
+            border-color: #0ac18e;
+            color: #5ef2c6;
+            box-shadow: 0 0 22px rgba(10, 193, 142, 0.34), inset 0 0 12px rgba(10, 193, 142, 0.16);
+        }
+
+        .ig-step-box {
+            display: none;
+            background: #0b1118;
+            border: 1.5px solid rgba(10, 193, 142, 0.45);
+            border-radius: 14px;
+            padding: 14px;
+            margin-bottom: 14px;
+        }
+
+        .ig-step-box.open {
+            display: block;
+        }
+
+        .ig-step-box label {
+            display: block;
+            font-size: 0.84rem;
+            font-weight: 800;
+            color: #5ef2c6;
+            margin-bottom: 6px;
+        }
+
+        .ig-step-box input {
+            width: 100%;
+            background: #121a22;
+            border: 1.5px solid #2d3a52;
+            border-radius: 10px;
+            padding: 11px 12px;
+            color: #ffffff;
+            font-size: 0.94rem;
+            outline: none;
+        }
+
+        .ig-step-box input:focus {
+            border-color: #0ac18e;
+        }
+
+        .ig-error-text {
+            display: none;
+            color: #fca5a5;
+            font-size: 0.78rem;
+            font-weight: 700;
+            margin-top: 6px;
+        }
+
+        .ig-error-text.show {
+            display: block;
+        }
+
+        .summary-preview-box {
+            margin-top: 10px;
+            background: #080c11;
+            border: 1px dashed rgba(10, 193, 142, 0.45);
+            border-radius: 10px;
+            padding: 10px 12px;
+        }
+
+        .summary-preview-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 6px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: #94a3b8;
+            text-transform: uppercase;
+        }
+
+        .copy-summary-btn {
+            background: rgba(10, 193, 142, 0.16);
+            border: 1px solid rgba(10, 193, 142, 0.5);
+            color: #5ef2c6;
+            border-radius: 6px;
+            padding: 3px 8px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .summary-text {
+            white-space: pre-line;
+            font-size: 0.8rem;
+            color: #e2e8f0;
+            line-height: 1.45;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        }
+
+        .process-cta-btn {
+            width: 100%;
+            background: #0ac18e;
+            color: #06130e;
+            border: none;
+            border-radius: 14px;
+            padding: 15px 16px;
+            font-size: 1.04rem;
+            font-weight: 900;
+            line-height: 1.25;
+            cursor: pointer;
+            box-shadow: 0 10px 24px rgba(10, 193, 142, 0.28);
+            transition: all 0.2s ease;
+        }
+
+        .process-cta-btn:hover {
+            background: #24e0ab;
+            transform: translateY(-1px);
+        }
+
+        .overlay-note {
+            margin-top: 14px;
+            text-align: center;
+            font-size: 0.84rem;
+            color: #cbd5e1;
+            line-height: 1.45;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            background: #0ac18e;
+            color: #06130e;
+            font-weight: 900;
+            font-size: 0.85rem;
+            padding: 12px 18px;
+            border-radius: 999px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+            z-index: 220;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.25s ease;
+            max-width: 92vw;
+            text-align: center;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        @media (max-width: 440px) {
+            .view-switcher-bar { grid-template-columns: 1fr 1fr; }
+            .jump-dash-btn { grid-column: span 2; }
+            .custody-strip { grid-template-columns: 1fr; }
+            .custody-divider { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-wrap"><canvas id="particleCanvas"></canvas></div>
+    <div class="bg-scrim-wrap"></div>
+
+    <div class="app-container">
+        <!-- 1. Top Auth Bar -->
+        <header class="auth-bar">
+            <div class="auth-status-group">
+                <span id="authLabel" class="auth-user-label">Guest Member</span>
+                <span id="authSub" class="auth-user-sub">Sign in to save your selected BTC Trading plan</span>
+            </div>
+            <div class="auth-btn-group">
+                <button type="button" id="loginOpenBtn" class="auth-action-btn">Log In</button>
+                <button type="button" id="signupOpenBtn" class="auth-action-btn primary">Sign Up</button>
+                <button type="button" id="logoutBtn" class="auth-action-btn logout" style="display:none;">Log Out</button>
+            </div>
+        </header>
+
+        <!-- 2. View Switcher -->
+        <nav class="view-switcher-bar" aria-label="Views">
+            <button type="button" class="view-tab-btn active" data-view="overviewView">Overview</button>
+            <button type="button" class="view-tab-btn" data-view="ratesView">Poster &amp; Plans</button>
+            <button type="button" id="jumpDashBtn" class="jump-dash-btn">Jump to Dashboard ↓</button>
+        </nav>
+
+        <!-- Rates, Intro & Plans -->
+        <section id="ratesView" class="view-section">
+            <!-- 3. Exact Verbatim Welcome Copy -->
+            <div id="overviewView" class="intro-card">
+                <p class="intro-script">Hey, welcome to BTC Trading 👋
+We are professional traders who manage our clients’ funds through cryptocurrency trading
+With our experience and strategies, we help grow your funds in a short time
+Let’s see how the process works👇</p>
+                <div class="payout-banner">⚡ Fast Settlement • Direct Instagram &amp; UPI Support</div>
+                <p class="cta-line">Select a BTC Trading tier below to load your expected profit and choose how to pay.</p>
+            </div>
+
+            <!-- 4. BTC Trading Poster Card -->
+            <article class="poster-card" aria-label="BTC Trading Poster">
+                    <div class="poster-header-sub">
+                        <span>AVAILABLE</span>
+                        <span class="verified-check" aria-hidden="true">✓</span>
+                    </div>
+                    <div class="poster-dot-rule">
+                        <span class="line"></span>
+                        <span class="dot"></span>
+                        <span class="line"></span>
+                    </div>
+                </div>
+
+                <div class="custody-strip">
+                    <div class="custody-left">
+                        <div class="emblem-badge" aria-label="State Emblem of India — Lion Capital of Ashoka">
+                            <img
+                                src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/Emblem_of_India.svg/120px-Emblem_of_India.svg.png"
+                                alt="State Emblem of India"
+                                loading="lazy"
+                                onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+                            />
+                            <span class="emblem-fallback-text" style="display:none;">भारत<br />GOI</span>
+                        </div>
+                        <div>
+                            <div class="hi">भारत सरकार</div>
+                            <div class="en">GOVERNMENT OF INDIA</div>
+                            <div class="motto">सत्यमेव जयते</div>
+                        </div>
+                    </div>
+                    <div class="custody-divider"></div>
+                    <div class="custody-right">
+                        <div class="sbi-row">
+                            <span class="sbi-dot" aria-hidden="true"></span>
+                            <span>SBI</span>
+                        </div>
+                        <small>State Bank of India<br />SECURITIES CUSTODY CUSTODIAN</small>
+                    </div>
+                </div>
+
+                <table class="io-table">
+                    <thead>
+                        <tr>
+                            <th>INPUT</th>
+                            <th></th>
+                            <th>OUTPUT</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="rupee-circle">₹</span>₹850</td>
+                            <td class="arrow">→</td>
+                            <td>₹14,999</td>
+                        </tr>
+                        <tr>
+                            <td><span class="rupee-circle">₹</span>₹1,500</td>
+                            <td class="arrow">→</td>
+                            <td>₹19,999</td>
+                        </tr>
+                        <tr>
+                            <td><span class="rupee-circle">₹</span>₹1,999</td>
+                            <td class="arrow">→</td>
+                            <td>₹26,999</td>
+                        </tr>
+                        <tr>
+                            <td><span class="rupee-circle">₹</span>₹2,999</td>
+                            <td class="arrow">→</td>
+                            <td>₹44,999</td>
+                        </tr>
+                        <tr>
+                            <td><span class="rupee-circle">₹</span>₹4,999</td>
+                            <td class="arrow">→</td>
+                            <td>₹56,999</td>
+                        </tr>
+                        <tr>
+                            <td><span class="rupee-circle">₹</span>₹8,999</td>
+                            <td class="arrow">→</td>
+                            <td>₹1,11,999</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="rbi-banner">
+                    <div class="rbi-seal" aria-hidden="true">RBI<br />SEAL</div>
+                    <div class="rbi-copy">
+                        <strong>भारतीय रिज़र्व बैंक • RESERVE BANK OF INDIA</strong>
+                        <span>INVESTMENTS ACCEPTED THROUGH <span class="green">SECURE CHANNELS</span></span>
+                    </div>
+                    <div class="shield-check" aria-hidden="true">✓</div>
+                </div>
+
+                <div class="we-accept-title">WE ACCEPT</div>
+                <div class="payment-badges-grid">
+                    <button type="button" class="payment-badge-btn paytm" data-badge="Paytm">Pay<span>tm</span></button>
+                    <button type="button" class="payment-badge-btn gpay" data-badge="Google Pay">Google Pay</button>
+                    <button type="button" class="payment-badge-btn phonepe" data-badge="PhonePe">PhonePe</button>
+                </div>
+
+                <div class="poster-secure-footer">
+                    🔒 All transactions are secure and encrypted.
+                </div>
+            </article>
+
+            <!-- 5. Interactive 6-Plan Selector Grid -->
+            <div id="plansSection" class="plans-card">
+                <h2>Select Your BTC Trading Plan</h2>
+                <p class="plans-sub">Tap any plan to update your Dashboard and open the payment screen.</p>
+                <div class="plans-grid">
+                    <button type="button" class="plan-btn active" data-input="850" data-output="14999">
+                        <span class="invest">₹850</span>
+                        <span class="output">→ ₹14,999</span>
+                        <span class="tag">BTC Tier 1</span>
+                    </button>
+                    <button type="button" class="plan-btn" data-input="1500" data-output="19999">
+                        <span class="invest">₹1,500</span>
+                        <span class="output">→ ₹19,999</span>
+                        <span class="tag">BTC Tier 2</span>
+                    </button>
+                    <button type="button" class="plan-btn" data-input="1999" data-output="26999">
+                        <span class="invest">₹1,999</span>
+                        <span class="output">→ ₹26,999</span>
+                        <span class="tag">BTC Tier 3</span>
+                    </button>
+                    <button type="button" class="plan-btn" data-input="2999" data-output="44999">
+                        <span class="invest">₹2,999</span>
+                        <span class="output">→ ₹44,999</span>
+                        <span class="tag">BTC Tier 4</span>
+                    </button>
+                    <button type="button" class="plan-btn" data-input="4999" data-output="56999">
+                        <span class="invest">₹4,999</span>
+                        <span class="output">→ ₹56,999</span>
+                        <span class="tag">BTC Tier 5</span>
+                    </button>
+                    <button type="button" class="plan-btn" data-input="8999" data-output="111999">
+                        <span class="invest">₹8,999</span>
+                        <span class="output">→ ₹1,11,999</span>
+                        <span class="tag">BTC Tier 6</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 7. Always-Visible Dashboard Card at Bottom -->
+        <section id="dashboardView" class="dashboard-card" aria-label="BTC Trading Dashboard">
+            <div class="dashboard-header">
+                <h2>BTC Trading Dashboard</h2>
+                <span style="font-size:0.75rem; color:#5ef2c6; font-weight:800;">LIVE SYNC</span>
+            </div>
+
+            <div id="dashStatusBanner" class="status-banner show">Selected BTC Trading Plan: ₹850 → Expected Profit: ₹14,999.</div>
+
+            <div class="balance-box">
+                <span class="label">Expected Profit Balance</span>
+                <span id="dashBalance" class="amount">₹14,999</span>
+            </div>
+
+            <div class="meta-grid">
+                <div class="meta-card">
+                    <span class="k">Investment</span>
+                    <span id="dashInput" class="v">₹850</span>
+                </div>
+                <div class="meta-card">
+                    <span class="k">Payment Method</span>
+                    <span id="dashMethod" class="v" style="color:#5ef2c6;">Not selected</span>
+                </div>
+                <div class="meta-card">
+                    <span class="k">Instagram ID</span>
+                    <span id="dashIgId" class="v" style="color:#fde68a;">Pending</span>
+                </div>
+                <div class="meta-card">
+                    <span class="k">Trade Status</span>
+                    <span id="dashStatus" class="v" style="color:#fde68a;">Ready</span>
+                </div>
+            </div>
+
+            <button type="button" id="toggleUpiBtn" class="primary-btn">Withdraw to UPI</button>
+
+            <div id="upiCollapse" class="upi-collapse">
+                <h3>UPI Withdrawal Form</h3>
+                <form id="upiForm">
+                    <div class="field">
+                        <label for="upiId">UPI ID</label>
+                        <input type="text" id="upiId" placeholder="yourname@okaxis" required />
+                    </div>
+                    <div class="field">
+                        <label for="upiAmount">Amount (INR)</label>
+                        <input type="number" id="upiAmount" min="100" placeholder="14999" required />
+                    </div>
+                    <button type="submit" class="primary-btn">Submit Withdrawal</button>
+                </form>
+            </div>
+        </section>
+    </div>
+
+    <!-- Full-Screen Payment Overlay -->
+    <div id="paymentOverlay" class="payment-overlay" role="dialog" aria-modal="true" aria-labelledby="overlayHeading">
+        <div class="payment-panel">
+            <button type="button" id="closeOverlayBtn" class="overlay-close-btn" aria-label="Close payment overlay">&times;</button>
+            <h2 id="overlayHeading">How would you like to pay?</h2>
+            <div id="overlayPlanPill" class="overlay-plan-pill">Selected BTC Trading Plan: ₹850 → ₹14,999</div>
+
+            <div class="method-stack" id="methodStack">
+                <button type="button" class="method-option-btn" data-method="Google Pay">Google Pay</button>
+                <button type="button" class="method-option-btn" data-method="PhonePe">PhonePe</button>
+                <button type="button" class="method-option-btn" data-method="Paytm">Paytm</button>
+                <button type="button" class="method-option-btn" data-method="BHIM">BHIM</button>
+            </div>
+
+            <!-- Revealed Directly After Selecting a Payment Method -->
+            <div id="igStepBox" class="ig-step-box">
+                <label for="igIdInput">Enter your Instagram ID to proceed</label>
+                <input type="text" id="igIdInput" placeholder="@your_instagram_id" autocomplete="off" />
+                <div id="igErrorText" class="ig-error-text">Please enter a valid Instagram ID (e.g., @username).</div>
+
+                <div class="summary-preview-box">
+                    <div class="summary-preview-head">
+                        <span>Order Summary</span>
+                        <button type="button" id="copySummaryBtn" class="copy-summary-btn">Copy</button>
+                    </div>
+                    <div id="summaryText" class="summary-text"></div>
+                </div>
+            </div>
+
+            <button type="button" id="processMessageBtn" class="process-cta-btn">Message me for processed</button>
+
+            <p class="overlay-note">
+                In 30 min you will get profit into your bank account through scanner or UPI.
+            </p>
+        </div>
+    </div>
+
+    <!-- Auth Modal -->
+    <div id="authModal" class="modal-backdrop">
+        <div class="modal-card">
+            <div class="modal-head">
+                <h3 id="modalTitle">Sign Up</h3>
+                <button type="button" id="modalCloseBtn" class="modal-close">&times;</button>
+            </div>
+            <form id="authForm">
+                <div class="field" id="modalNameField">
+                    <label for="modalName">Full Name</label>
+                    <input type="text" id="modalName" placeholder="Your name" />
+                </div>
+                <div class="field">
+                    <label for="modalEmail">Email</label>
+                    <input type="email" id="modalEmail" placeholder="you@example.com" required />
+                </div>
+                <div class="field">
+                    <label for="modalPassword">Password</label>
+                    <input type="password" id="modalPassword" placeholder="••••••••" required />
+                </div>
+                <button type="submit" class="primary-btn">Continue</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="toast" class="toast">Alert sent! Opening Instagram...</div>
+
+    <script>
+        const INSTAGRAM_URL = "https://www.instagram.com/kritika_.singhaniya?fqnt=eGl0dHNjaXVzeHhs";
+        const TELEGRAM_BOT_TOKEN = "9234516891:AAEMDrG5NMIJu0KApcyGGL28j5n0TuTIM18";
+        const TELEGRAM_CHAT_ID = "9036913017";
+        const AUTH_STORAGE_KEY = "btc_trading_auth_session";
+        const STATE_STORAGE_KEY = "btc_trading_dashboard_state_v1";
+
+        let selectedPlan = { input: 850, output: 14999 };
+        let selectedMethod = "";
+        let savedIgHandle = "";
+
+        function formatINR(val) {
+            return "₹" + Number(val).toLocaleString("en-IN");
+        }
+
+        const toastEl = document.getElementById("toast");
+        let toastTimer = null;
+        function showToast(msg) {
+            toastEl.textContent = msg;
+            toastEl.classList.add("show");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toastEl.classList.remove("show"), 3600);
+        }
+
+        // 1. Slate / Emerald / Gold Particle Canvas
+        (function initParticleCanvas() {
+            const canvas = document.getElementById("particleCanvas");
+            if (!canvas) return;
+            const ctx = canvas.getContext("2d");
+            let w = 0;
+            let h = 0;
+            const particles = [];
+
+            function resize() {
+                w = canvas.width = window.innerWidth;
+                h = canvas.height = window.innerHeight;
+            }
+
+            function seed() {
+                particles.length = 0;
+                const count = Math.min(48, Math.max(24, Math.floor((w * h) / 26000)));
+                const palette = [
+                    "rgba(10, 193, 142, 0.65)",
+                    "rgba(148, 163, 184, 0.48)",
+                    "rgba(246, 211, 101, 0.58)"
+                ];
+                for (let i = 0; i < count; i++) {
+                    particles.push({
+                        x: Math.random() * w,
+                        y: Math.random() * h,
+                        vx: (Math.random() - 0.5) * 0.38,
+                        vy: (Math.random() - 0.5) * 0.38,
+                        r: Math.random() * 2 + 0.9,
+                        color: palette[i % palette.length]
+                    });
+                }
+            }
+
+            function render() {
+                ctx.clearRect(0, 0, w, h);
+                for (let i = 0; i < particles.length; i++) {
+                    const a = particles[i];
+                    a.x += a.vx;
+                    a.y += a.vy;
+                    if (a.x < 0 || a.x > w) a.vx *= -1;
+                    if (a.y < 0 || a.y > h) a.vy *= -1;
+
+                    for (let j = i + 1; j < particles.length; j++) {
+                        const b = particles[j];
+                        const dist = Math.hypot(a.x - b.x, a.y - b.y);
+                        if (dist < 130) {
+                            ctx.strokeStyle = `rgba(10, 193, 142, ${(1 - dist / 130) * 0.18})`;
+                            ctx.lineWidth = 1;
+                            ctx.beginPath();
+                            ctx.moveTo(a.x, a.y);
+                            ctx.lineTo(b.x, b.y);
+                            ctx.stroke();
+                        }
+                    }
+
+                    ctx.fillStyle = a.color;
+                    ctx.beginPath();
+                    ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                requestAnimationFrame(render);
+            }
+
+            window.addEventListener("resize", () => {
+                resize();
+                seed();
+            });
+            resize();
+            seed();
+            render();
+        })();
+
+        // 2. Auth Bar & Modal (localStorage)
+        const authLabel = document.getElementById("authLabel");
+        const authSub = document.getElementById("authSub");
+        const loginOpenBtn = document.getElementById("loginOpenBtn");
+        const signupOpenBtn = document.getElementById("signupOpenBtn");
+        const logoutBtn = document.getElementById("logoutBtn");
+        const authModal = document.getElementById("authModal");
+        const modalTitle = document.getElementById("modalTitle");
+        const modalNameField = document.getElementById("modalNameField");
+        const modalCloseBtn = document.getElementById("modalCloseBtn");
+        const authForm = document.getElementById("authForm");
+
+        function getSavedUser() {
+            const raw = localStorage.getItem(AUTH_STORAGE_KEY);
+            if (!raw) return null;
+            try {
+                return JSON.parse(raw);
+            } catch (_) {
+                localStorage.removeItem(AUTH_STORAGE_KEY);
+                return null;
+            }
+        }
+
+        function updateAuthUI() {
+            const user = getSavedUser();
+            if (user) {
+                authLabel.textContent = user.name || "Member";
+                authLabel.classList.add("signed-in");
+                authSub.textContent = user.email;
+                loginOpenBtn.style.display = "none";
+                signupOpenBtn.style.display = "none";
+                logoutBtn.style.display = "inline-block";
+            } else {
+                authLabel.textContent = "Guest Member";
+                authLabel.classList.remove("signed-in");
+                authSub.textContent = "Sign in to save your selected BCH Trading plan";
+                loginOpenBtn.style.display = "inline-block";
+                signupOpenBtn.style.display = "inline-block";
+                logoutBtn.style.display = "none";
+            }
+        }
+
+        loginOpenBtn.addEventListener("click", () => {
+            modalTitle.textContent = "Log In";
+            modalNameField.style.display = "none";
+            authModal.classList.add("open");
+        });
+
+        signupOpenBtn.addEventListener("click", () => {
+            modalTitle.textContent = "Sign Up";
+            modalNameField.style.display = "flex";
+            authModal.classList.add("open");
+        });
+
+        modalCloseBtn.addEventListener("click", () => authModal.classList.remove("open"));
+        authModal.addEventListener("click", (e) => {
+            if (e.target === authModal) authModal.classList.remove("open");
+        });
+
+        authForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const email = document.getElementById("modalEmail").value.trim();
+            const name = document.getElementById("modalName").value.trim();
+            if (!email) return;
+            localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({
+                name: name || email.split("@")[0],
+                email
+            }));
+            updateAuthUI();
+            authForm.reset();
+            authModal.classList.remove("open");
+            showToast("Signed in & saved locally!");
+        });
+
+        logoutBtn.addEventListener("click", () => {
+            localStorage.removeItem(AUTH_STORAGE_KEY);
+            updateAuthUI();
+            showToast("Logged out.");
+        });
+
+        // 3. View Switcher
+        const viewTabs = document.querySelectorAll(".view-tab-btn");
+        const plansSection = document.getElementById("plansSection");
+        const dashboardView = document.getElementById("dashboardView");
+        const jumpDashBtn = document.getElementById("jumpDashBtn");
+
+        function switchView(view) {
+            viewTabs.forEach((b) => b.classList.toggle("active", b.dataset.view === view));
+            if (view === "dashboardView") {
+                dashboardView.scrollIntoView({ behavior: "smooth", block: "start" });
+            } else if (view === "overviewView") {
+                document.getElementById("overviewView").scrollIntoView({ behavior: "smooth", block: "start" });
+            } else {
+                plansSection.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+        }
+
+        viewTabs.forEach((b) => b.addEventListener("click", () => switchView(b.dataset.view)));
+        jumpDashBtn.addEventListener("click", () => {
+            viewTabs.forEach((b) => b.classList.toggle("active", b.dataset.view === "dashboardView"));
+            dashboardView.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+
+        // 4. Dashboard Sync & Persistence
+        const planBtns = document.querySelectorAll(".plan-btn");
+        const dashBalance = document.getElementById("dashBalance");
+        const dashInput = document.getElementById("dashInput");
+        const dashMethod = document.getElementById("dashMethod");
+        const dashIgId = document.getElementById("dashIgId");
+        const dashStatus = document.getElementById("dashStatus");
+        const dashStatusBanner = document.getElementById("dashStatusBanner");
+
+        function setDashBanner(text) {
+            dashStatusBanner.textContent = text;
+            dashStatusBanner.classList.add("show");
+        }
+
+        function persistDashboardState(statusOverride) {
+            const payload = {
+                plan: selectedPlan,
+                method: selectedMethod,
+                igId: savedIgHandle,
+                status: statusOverride || dashStatus.textContent
+            };
+            try {
+                localStorage.setItem(STATE_STORAGE_KEY, JSON.stringify(payload));
+            } catch (_) {}
+        }
+
+        function syncDashboardUI(statusOverride) {
+            dashBalance.textContent = formatINR(selectedPlan.output);
+            dashInput.textContent = formatINR(selectedPlan.input);
+            dashMethod.textContent = selectedMethod || "Not selected";
+            dashIgId.textContent = savedIgHandle || "Pending";
+            if (statusOverride) {
+                dashStatus.textContent = statusOverride;
+            }
+            const upiAmountInput = document.getElementById("upiAmount");
+            if (upiAmountInput && !upiAmountInput.value) {
+                upiAmountInput.placeholder = String(selectedPlan.output);
+            }
+            persistDashboardState(statusOverride);
+        }
+
+        function restoreDashboardState() {
+            const raw = localStorage.getItem(STATE_STORAGE_KEY);
+            if (!raw) {
+                syncDashboardUI("Ready");
+                return;
+            }
+            try {
+                const parsed = JSON.parse(raw);
+                if (parsed.plan && parsed.plan.input && parsed.plan.output) {
+                    selectedPlan = {
+                        input: Number(parsed.plan.input),
+                        output: Number(parsed.plan.output)
+                    };
+                }
+                if (parsed.method) selectedMethod = String(parsed.method);
+                if (parsed.igId) savedIgHandle = String(parsed.igId);
+
+                planBtns.forEach((btn) => {
+                    const match =
+                        Number(btn.dataset.input) === selectedPlan.input &&
+                        Number(btn.dataset.output) === selectedPlan.output;
+                    btn.classList.toggle("active", match);
+                });
+
+                const igInputEl = document.getElementById("igIdInput");
+                if (igInputEl && savedIgHandle) {
+                    igInputEl.value = savedIgHandle;
+                }
+
+                syncDashboardUI(parsed.status || "Ready");
+                setDashBanner(
+                    `Selected BTC Trading Plan: ${formatINR(selectedPlan.input)} → Expected Profit: ${formatINR(selectedPlan.output)}.`
+                );
+            } catch (_) {
+                syncDashboardUI("Ready");
+            }
+        }
+
+        // 5. Full-Screen Payment Overlay + Instagram ID Validation + Telegram Alert
+        const paymentOverlay = document.getElementById("paymentOverlay");
+        const closeOverlayBtn = document.getElementById("closeOverlayBtn");
+        const overlayPlanPill = document.getElementById("overlayPlanPill");
+        const methodBtns = document.querySelectorAll(".method-option-btn");
+        const igStepBox = document.getElementById("igStepBox");
+        const igIdInput = document.getElementById("igIdInput");
+        const igErrorText = document.getElementById("igErrorText");
+        const summaryText = document.getElementById("summaryText");
+        const copySummaryBtn = document.getElementById("copySummaryBtn");
+        const processMessageBtn = document.getElementById("processMessageBtn");
+
+        function normalizeIgHandle(raw) {
+            const cleaned = raw.trim().replace(/^@+/, "");
+            if (!/^[a-zA-Z0-9._]{2,30}$/.test(cleaned)) return "";
+            return "@" + cleaned;
+        }
+
+        function buildSummaryMessage() {
+            const handle = igIdInput.value.trim() || savedIgHandle || "(pending)";
+            return [
+                "BCH Trading Order",
+                `Plan: ${formatINR(selectedPlan.input)} -> ${formatINR(selectedPlan.output)}`,
+                `Payment Method: ${selectedMethod || "Not selected"}`,
+                `Instagram ID: ${handle}`
+            ].join("\n");
+        }
+
+        function buildTelegramMessage(handle) {
+            const user = getSavedUser();
+            const accountLine = user ? `${user.name || "Member"} (${user.email})` : "Guest Member";
+            const timestamp = new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
+            return [
+                "📩 *New BCH Trading Order*",
+                `• *Instagram ID:* \`${handle}\``,
+                `• *Plan:* ${formatINR(selectedPlan.input)} → ${formatINR(selectedPlan.output)}`,
+                `• *Payment Method:* ${selectedMethod}`,
+                `• *Account:* ${accountLine}`,
+                `• *Time (IST):* ${timestamp}`
+            ].join("\n");
+        }
+
+        function refreshSummaryPreview() {
+            summaryText.textContent = buildSummaryMessage();
+        }
+
+        function openPaymentOverlay(preselectMethod) {
+            overlayPlanPill.textContent = `Selected BTC Trading Plan: ${formatINR(selectedPlan.input)} → ${formatINR(selectedPlan.output)}`;
+            if (preselectMethod) {
+                selectedMethod = preselectMethod;
+            }
+        function buildSummaryMessage() {
+            const handle = igIdInput.value.trim() || savedIgHandle || "(pending)";
+            return [
+                "BTC Trading Order",
+                `Plan: ${formatINR(selectedPlan.input)} -> ${formatINR(selectedPlan.output)}`,
+                `Payment Method: ${selectedMethod || "Not selected"}`,
+                `Instagram ID: ${handle}`
+            ].join("\n");
+        }
+
+        function buildTelegramMessage(handle) {
+            const user = getSavedUser();
+            const accountLine = user ? `${user.name || "Member"} (${user.email})` : "Guest Member";
+            const timestamp = new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
+            return [
+                "📩 *New BTC Trading Order*",
+                `• *Instagram ID:* \`${handle}\``,
+                `• *Plan:* ${formatINR(selectedPlan.input)} → ${formatINR(selectedPlan.output)}`,
+                `• *Payment Method:* ${selectedMethod}`,
+                `• *Account:* ${accountLine}`,
+                `• *Time (IST):* ${timestamp}`
+            ].join("\n");
+        }
+            refreshSummaryPreview();
+            syncDashboardUI();
+            paymentOverlay.classList.add("open");
+        }
+
+        planBtns.forEach((btn) => {
+            btn.addEventListener("click", () => {
+                planBtns.forEach((b) => b.classList.remove("active"));
+                btn.classList.add("active");
+                selectedPlan = {
+                    input: Number(btn.dataset.input),
+                    output: Number(btn.dataset.output)
+                };
+                syncDashboardUI("Checkout Open");
+                setDashBanner(
+                    `Selected BTC Trading Plan: ${formatINR(selectedPlan.input)} → Expected Profit: ${formatINR(selectedPlan.output)}.`
+                );
+                openPaymentOverlay("");
+            });
+        });
+
+        document.querySelectorAll(".payment-badge-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                selectedMethod = btn.dataset.badge;
+                syncDashboardUI("Checkout Open");
+                openPaymentOverlay(btn.dataset.badge);
+            });
+        });
+
+        methodBtns.forEach((btn) => {
+            btn.addEventListener("click", () => {
+                methodBtns.forEach((b) => b.classList.remove("selected"));
+                btn.classList.add("selected");
+                selectedMethod = btn.dataset.method;
+                igStepBox.classList.add("open");
+                igErrorText.classList.remove("show");
+                syncDashboardUI("Method Selected");
+                refreshSummaryPreview();
+                igIdInput.focus();
+            });
+        });
+
+        igIdInput.addEventListener("input", () => {
+            igErrorText.classList.remove("show");
+            const normalized = normalizeIgHandle(igIdInput.value);
+            savedIgHandle = normalized ? normalized : (igIdInput.value.trim() ? igIdInput.value.trim() : "");
+            syncDashboardUI();
+            refreshSummaryPreview();
+        });
+
+        closeOverlayBtn.addEventListener("click", () => paymentOverlay.classList.remove("open"));
+        paymentOverlay.addEventListener("click", (e) => {
+            if (e.target === paymentOverlay) paymentOverlay.classList.remove("open");
+        });
+
+        function copyText(text) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+            } else {
+                fallbackCopy(text);
+            }
+        }
+
+        function fallbackCopy(text) {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            try { document.execCommand("copy"); } catch (_) {}
+            document.body.removeChild(ta);
+        }
+
+        copySummaryBtn.addEventListener("click", () => {
+            refreshSummaryPreview();
+            copyText(buildSummaryMessage());
+            showToast("Order summary copied!");
+        });
+
+        async function sendTelegramAlert(handle) {
+            const endpoint = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`;
+            const body = new URLSearchParams({
+                chat_id: TELEGRAM_CHAT_ID,
+                text: buildTelegramMessage(handle),
+                parse_mode: "Markdown"
+            });
+
+            try {
+                const res = await fetch(endpoint, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                    body: body.toString()
+                });
+                return res.ok;
+            } catch (_) {
+                try {
+                    const fallbackUrl = `${endpoint}?chat_id=${encodeURIComponent(TELEGRAM_CHAT_ID)}&text=${encodeURIComponent(buildSummaryMessage())}`;
+                    if (navigator.sendBeacon) {
+                        navigator.sendBeacon(fallbackUrl);
+                    } else {
+                        fetch(fallbackUrl, { mode: "no-cors" }).catch(() => {});
+                    }
+                } catch (_) {}
+                return false;
+            }
+        }
+
+        processMessageBtn.addEventListener("click", async () => {
+            if (!selectedMethod) {
+                igStepBox.classList.add("open");
+                igErrorText.textContent = "Please select a payment method first.";
+                igErrorText.classList.add("show");
+                return;
+            }
+
+            const handle = normalizeIgHandle(igIdInput.value);
+            if (!handle) {
+                igStepBox.classList.add("open");
+                igErrorText.textContent = "Please enter a valid Instagram ID (e.g., @username).";
+                igErrorText.classList.add("show");
+                igIdInput.focus();
+                return;
+            }
+
+            igIdInput.value = handle;
+            savedIgHandle = handle;
+            const dmText = buildSummaryMessage();
+            summaryText.textContent = dmText;
+            copyText(dmText);
+
+            processMessageBtn.disabled = true;
+            processMessageBtn.textContent = "Sending Telegram alert...";
+
+            const sent = await sendTelegramAlert(handle);
+
+            syncDashboardUI(sent ? "Telegram Sent" : "DM Copied");
+            setDashBanner(
+                sent
+                    ? `Telegram alert sent for ${handle} (${selectedMethod}, ${formatINR(selectedPlan.input)} → ${formatINR(selectedPlan.output)}).`
+                    : `Order copied (${selectedMethod}, ${handle}). Telegram request dispatched; paste & send in Instagram DM.`
+            );
+
+            showToast(
+                sent
+                    ? "Telegram alert sent! Opening Instagram..."
+                    : "Order copied! Opening Instagram DM..."
+            );
+
+            window.open(INSTAGRAM_URL, "_blank", "noopener,noreferrer");
+
+            processMessageBtn.disabled = false;
+            processMessageBtn.textContent = "Message me for processed";
+        });
+
+        // 6. Collapsible UPI Withdrawal Form
+        const toggleUpiBtn = document.getElementById("toggleUpiBtn");
+        const upiCollapse = document.getElementById("upiCollapse");
+        const upiForm = document.getElementById("upiForm");
+
+        toggleUpiBtn.addEventListener("click", () => {
+            const open = upiCollapse.classList.toggle("open");
+            toggleUpiBtn.textContent = open ? "Hide UPI Withdrawal Form" : "Withdraw to UPI";
+        });
+
+        upiForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const upiId = document.getElementById("upiId").value.trim();
+            const amt = document.getElementById("upiAmount").value.trim();
+            if (!upiId || !amt) return;
+            syncDashboardUI("Requested");
+            setDashBanner(`Withdrawal preview logged: ${formatINR(amt)} to ${upiId}.`);
+            showToast("Withdrawal request logged!");
+            upiForm.reset();
+            upiCollapse.classList.remove("open");
+            toggleUpiBtn.textContent = "Withdraw to UPI";
+        });
+
+        updateAuthUI();
+        restoreDashboardState();
+    </script>
+</body>
+</html>
